@@ -15,7 +15,7 @@ GitHub Actions 分为两条路径：
 git submodule update --init --recursive
 ```
 
-## HMA-OSS-future-cffe9e36-UID-5.1
+## HMA-OSS-future-cffe9e36-UID-5.0
 
 环境：JDK 21，Android SDK 37，Build Tools 36.0.0，NDK r27c，Python 3。将 `local.properties.example` 复制为本地 local.properties，并填入本机 SDK 与原签名配置。设置 `JAVA_HOME`、`ANDROID_HOME`、`ANDROID_NDK_HOME`。
 
@@ -41,7 +41,7 @@ keytool -exportcert -keystore /path/to/local-signing.jks -alias YOUR_ALIAS -file
 使用实际 APK 输出路径打包：
 
 ```sh
-python publication/package_module.py --manager app/build/outputs/apk/release/HMA-OSS-oss-180-release.apk --backend zygote/build/outputs/apk/release/zygote-release.apk --native uid-native/build/arm64-v8a.so --fusehide fusehide-native/build/arm64-v8a/libfusehide.so --fusehide-bridge fusehide-native/build/arm64-v8a/libfusehide_zygisk.so --helper publication/manager-migration/dex/classes.dex --certificate release-input/manager-cert.der --output publication-output/HMA-OSS-future-cffe9e36-UID-5.1.zip
+python publication/package_module.py --manager app/build/outputs/apk/release/HMA-OSS-oss-179-release.apk --backend zygote/build/outputs/apk/release/zygote-release.apk --native uid-native/build/arm64-v8a.so --fusehide fusehide-native/build/arm64-v8a/libfusehide.so --fusehide-bridge fusehide-native/build/arm64-v8a/libfusehide_zygisk.so --helper publication/manager-migration/dex/classes.dex --certificate release-input/manager-cert.der --output publication-output/HMA-OSS-future-cffe9e36-UID-5.0.zip
 ```
 
 manager 与 backend 使用同一签名，backend 构建时生成的 Magic.java 记录该公开证书。打包入口核对 manager 内嵌 payload 与外部 DEX、SO 的一致性，生成安装器实际读取的资源校验表。签名验收使用 SDK 的 `apksigner verify --verbose --print-certs` 分别核对两个 APK。

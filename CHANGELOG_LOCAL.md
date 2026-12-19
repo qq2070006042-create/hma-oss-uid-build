@@ -1,6 +1,6 @@
 # 增强更新记录
 
-## HMA-OSS-future-cffe9e36-UID-5.1
+## UID 5.0 启动 I/O 修复（保留原版本号）
 
 - UID 配置读取移至 root companion，普通应用启动阶段不再读取规则文件、请求模块目录或扫描 maps。
 - 临时 `prctl` 导入 Hook 改为解析已加载 ELF 的内存信息，取消应用端 UID 日志；恢复失败或存在后续 Hook 时保留库映射。
