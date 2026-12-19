@@ -1,5 +1,11 @@
 # 增强更新记录
 
+## HMA-OSS-future-cffe9e36-UID-5.1
+
+- UID 配置读取移至 root companion，普通应用启动阶段不再读取规则文件、请求模块目录或扫描 maps。
+- 临时 `prctl` 导入 Hook 改为解析已加载 ELF 的内存信息，取消应用端 UID 日志；恢复失败或存在后续 Hook 时保留库映射。
+- 保留 UID revision 3 配置兼容、独立开关和 FuseHide 零宽路径修复。
+
 ## 未发布：MediaProvider 零宽路径保护
 
 - 基于 [FuseHide](https://github.com/XiaoTong6666/FuseHide) `f6a23c0` 的 Zygisk 原生实现，合入 `is_app_accessible_path`、`is_package_owned_path`、`is_bpf_backing_path` 的路径规范化，以及 `strcasecmp` / `EqualsIgnoreCase` 的 Default_Ignorable 字符忽略比较。

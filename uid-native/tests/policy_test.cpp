@@ -12,8 +12,7 @@
 #include <unistd.h>
 #include "../runtime/uid_rule.hpp"
 #include "../runtime/uid_policy_budget.hpp"
-#include "../../../evidence/arm64_app_policy.cpp"
-#include "../../../evidence/arm_app_policy.cpp"
+#include "platform_policy_fixture.hpp"
 
 static void require(bool condition, const char* message) {
     if (!condition) { fprintf(stderr, "FAIL %s\n", message); exit(1); }
@@ -45,18 +44,8 @@ static uint32_t evaluate(const std::vector<sock_filter>& code, const seccomp_dat
     require(false, "unterminated policy"); return 0;
 }
 static std::vector<sock_filter> platform() {
-    std::vector<sock_filter> p{
-        BPF_STMT(BPF_LD|BPF_W|BPF_ABS, offsetof(seccomp_data, arch)),
-        BPF_JUMP(BPF_JMP|BPF_JEQ|BPF_K, AUDIT_ARCH_AARCH64, 2, 0),
-        BPF_JUMP(BPF_JMP|BPF_JEQ|BPF_K, AUDIT_ARCH_ARM, 0, 0),
-        BPF_STMT(BPF_RET|BPF_K, SECCOMP_RET_TRAP),
-        BPF_STMT(BPF_LD|BPF_W|BPF_ABS, offsetof(seccomp_data, nr))};
-    p.insert(p.end(), arm64_app_filter, arm64_app_filter + arm64_app_filter_size);
-    p.push_back(BPF_STMT(BPF_RET|BPF_K, SECCOMP_RET_TRAP));
-    require(p.size() - 3 <= 255, "AOSP secondary jump"); p[2].jt = p.size() - 3;
-    p.push_back(BPF_STMT(BPF_LD|BPF_W|BPF_ABS, offsetof(seccomp_data, nr)));
-    p.insert(p.end(), arm_app_filter, arm_app_filter + arm_app_filter_size);
-    p.push_back(BPF_STMT(BPF_RET|BPF_K, SECCOMP_RET_TRAP));
+    auto p = hma_test::platform_policy();
+    require(!p.empty(), "AOSP secondary jump");
     return p;
 }
 static int kernel_probe() {

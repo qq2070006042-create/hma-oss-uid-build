@@ -4,6 +4,7 @@
 #include "constants.hpp"
 #include "dex.hpp"
 #include "raii.hpp"
+#include "uid_policy_channel.hpp"
 
 #include <android/dlext.h>
 #include <dlfcn.h>
@@ -61,21 +62,8 @@ void ZygoteLoaderModule::preAppSpecialize(zygisk::AppSpecializeArgs *args) {
     if (isMediaProviderProcess(process_name)) {
         loadFuseHideBridge(args);
     }
-    RAIIStr data_dir = get_string_data(env, args->app_data_dir);
-
-    if (!process_name || !data_dir) {
-        LOGD("skip injecting into %d because its process_name or app_data_dir is null", args->uid);
-        return;
-    }
-
-    const char *package_name = get_package_name(data_dir, process_name);
-    if (!package_name) {
-        return;
-    }
-
-    RAIIFD module_dir = api->getModuleDir(); // keep alive during preSpecialize
-    tryLoadDex(module_dir, package_name, process_name);
-    callJavaPreSpecialize();
+    // HMA Java hooks are system_server-only. Do not ask the framework for
+    // module files in ordinary or isolated app processes.
 }
 
 void ZygoteLoaderModule::postAppSpecialize(const zygisk::AppSpecializeArgs *args) {
@@ -156,6 +144,9 @@ void ZygoteLoaderModule::postFuseHideBridge(const zygisk::AppSpecializeArgs *arg
 }
 
 void ZygoteLoaderModule::preServerSpecialize(zygisk::ServerSpecializeArgs *args) {
+    if (!hma_uid::policy::bootstrap(api)) {
+        LOGI("UID policy service unavailable; new app processes keep the platform policy");
+    }
     RAIIFD module_dir = api->getModuleDir(); // keep alive during preSpecialize
     tryLoadDex(module_dir, PACKAGE_SYSTEM_SERVER, PROCESS_SYSTEM_SERVER);
     callJavaPreSpecialize();
@@ -243,4 +234,4 @@ void ZygoteLoaderModule::callJavaPostSpecialize() {
 REGISTER_ZYGISK_MODULE(ZygoteLoaderModule)
 
 #include "uid_notification.hpp"
-REGISTER_ZYGISK_COMPANION(hma_uid::notification::companion)
+REGISTER_ZYGISK_COMPANION(hma_uid::policy::companion_entry)

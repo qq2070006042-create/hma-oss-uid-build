@@ -6,11 +6,12 @@
 
 - UID 过滤跟随 HMA 隐藏规则，支持单应用独立开关、实时状态和分组排序。
 - 开机自动恢复规则与开关。
+- UID 规则文件由 root companion 读取，普通应用启动阶段不再读配置文件或扫描 maps。
 - 集成 FuseHide 零宽路径修复：通过 Zygisk 注入 MediaProvider，修复 `Android/data`、`Android/obb` 的 Unicode 零宽字符绕过；不依赖 LSPosed，对 MediaProvider 的所有 FUSE 请求生效。
 - 提供完整刷入包、管理器、配置迁移和恢复入口。
 
 上游基线：HMA-OSS future `cffe9e36`（含 `oss-179`）
-版本标识：`oss-179`
+版本标识：`oss-180` / UID `5.1`
 
 ## 使用
 

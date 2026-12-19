@@ -111,6 +111,19 @@ jobs:
       - name: Build ARM64 UID native library
         run: python3 build_uid_native.py
 
+      - name: Run native startup and notification regressions
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 uid-native/tests/startup_io_test.py
+          c++ -std=c++17 -O2 uid-native/tests/policy_test.cpp -o /tmp/hma-policy-test
+          /tmp/hma-policy-test
+          c++ -std=c++17 -O2 uid-native/tests/notification_policy_test.cpp -o /tmp/hma-notification-policy-test
+          /tmp/hma-notification-policy-test
+          c++ -std=c++17 -O2 -pthread uid-native/tests/notification_test.cpp \
+            uid-native/runtime/uid_broker.cpp -o /tmp/hma-notification-test
+          sudo -n /tmp/hma-notification-test
+
       - name: Build zygote backend
         run: ./gradlew :zygote:assembleRelease --stacktrace
 

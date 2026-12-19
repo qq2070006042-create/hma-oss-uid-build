@@ -15,7 +15,7 @@ GitHub Actions 分为两条路径：
 git submodule update --init --recursive
 ```
 
-## HMA-OSS-future-cffe9e36-UID-5.0
+## HMA-OSS-future-cffe9e36-UID-5.1
 
 环境：JDK 21，Android SDK 37，Build Tools 36.0.0，NDK r27c，Python 3。将 `local.properties.example` 复制为本地 local.properties，并填入本机 SDK 与原签名配置。设置 `JAVA_HOME`、`ANDROID_HOME`、`ANDROID_NDK_HOME`。
 
@@ -41,9 +41,18 @@ keytool -exportcert -keystore /path/to/local-signing.jks -alias YOUR_ALIAS -file
 使用实际 APK 输出路径打包：
 
 ```sh
-python publication/package_module.py --manager app/build/outputs/apk/release/HMA-OSS-oss-179-release.apk --backend zygote/build/outputs/apk/release/zygote-release.apk --native uid-native/build/arm64-v8a.so --fusehide fusehide-native/build/arm64-v8a/libfusehide.so --fusehide-bridge fusehide-native/build/arm64-v8a/libfusehide_zygisk.so --helper publication/manager-migration/dex/classes.dex --certificate release-input/manager-cert.der --output publication-output/HMA-OSS-future-cffe9e36-UID-5.0.zip
+python publication/package_module.py --manager app/build/outputs/apk/release/HMA-OSS-oss-180-release.apk --backend zygote/build/outputs/apk/release/zygote-release.apk --native uid-native/build/arm64-v8a.so --fusehide fusehide-native/build/arm64-v8a/libfusehide.so --fusehide-bridge fusehide-native/build/arm64-v8a/libfusehide_zygisk.so --helper publication/manager-migration/dex/classes.dex --certificate release-input/manager-cert.der --output publication-output/HMA-OSS-future-cffe9e36-UID-5.1.zip
 ```
 
 manager 与 backend 使用同一签名，backend 构建时生成的 Magic.java 记录该公开证书。打包入口核对 manager 内嵌 payload 与外部 DEX、SO 的一致性，生成安装器实际读取的资源校验表。签名验收使用 SDK 的 `apksigner verify --verbose --print-certs` 分别核对两个 APK。
 
 `publication/manager-migration/HmaManagerMigration.java` 对应 helper.dex；迁移 shell 与模板资源一起保留。
+
+## 原生动态回归
+
+Linux 执行 `python3 uid-native/tests/startup_io_test.py`，测试程序按需通过
+`sudo -n` 运行：验证真实 GOT 安装/恢复、companion 启动和应用端启动 I/O。
+Android ARM64 交叉编译使用 `--android-build <输出目录>`；其中完整 AOSP
+策略安装与 UID 隐藏断言需在 ARM64 设备运行。计数由父进程读取子进程的
+`/proc/<pid>/io`，避免采样读取污染被测进程。测试使用独立 socket 名称和
+配置目录，不替换内核计数，也不安装模块。完整框架行为仍需刷入后另测。
