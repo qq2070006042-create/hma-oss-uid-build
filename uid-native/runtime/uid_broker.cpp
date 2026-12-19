@@ -11,6 +11,7 @@
 #include <algorithm>
 #include <array>
 #include "uid_listener_compat.hpp"
+#include "uid_policy_constants.hpp"
 #ifdef __ANDROID__
 #include <android/log.h>
 #endif
@@ -376,12 +377,13 @@ void companion(int client) {
     int listener=-1;
     try {
         Hello hello{};ucred peer{};socklen_t length=sizeof(peer);
-        if(!transfer(client,&hello,sizeof(hello),false)||hello.version!=3||hello.hiddenCount>128||hello.uid%100000<10000||hello.uid%100000>19999)return;
+        if(!transfer(client,&hello,sizeof(hello),false)||hello.version!=3||hello.hiddenCount>128||
+            !hma_uid::is_application_uid(hello.uid))return;
         if(getsockopt(client,SOL_SOCKET,SO_PEERCRED,&peer,&length)||(peer.pid!=int(hello.pid)&&peer.uid!=0))return;
         Identity identity;if(!status(hello.tid,identity)||identity.tgid!=int(hello.pid)||(identity.uid!=0&&identity.uid!=int(hello.uid)))return;
         std::vector<uint32_t> hidden(hello.hiddenCount);
         if(!hidden.empty()&&!transfer(client,hidden.data(),hidden.size()*sizeof(uint32_t),false))return;
-        for(auto uid:hidden)if(uid==hello.uid||uid/100000!=hello.uid/100000||uid%100000<10000||uid%100000>19999)return;
+        for(auto uid:hidden)if(uid==hello.uid||!hma_uid::same_application_user(uid,hello.uid))return;
         Session session;if(!session.prepare(hello.tid,std::move(hidden)))return;
         char ready='R';if(!transfer(client,&ready,1,true))return;
         char byte=0;alignas(cmsghdr) char control[CMSG_SPACE(sizeof(int))]{};

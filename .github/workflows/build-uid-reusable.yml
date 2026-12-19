@@ -137,6 +137,8 @@ jobs:
           print('PY_AST_OK')
           PY
           while IFS= read -r script; do bash -n "$script"; done < <(find . -name '*.sh' -not -path './.git/*' -not -path './build/*')
+          c++ -std=c++17 -Wall -Wextra -Werror uid-native/tests/uid_range_test.cpp -o /tmp/hma-uid-range-test
+          /tmp/hma-uid-range-test
           python3 uid-native/tests/permission_installer_test.py
           python3 uid-native/tests/installer_test.py
           python3 uid-native/tests/uid_permission_visibility_test.py

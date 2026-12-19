@@ -14,6 +14,7 @@
 #include <sys/system_properties.h>
 #include <unistd.h>
 #include "uid_policy_budget.hpp"
+#include "uid_policy_constants.hpp"
 #include "uid_rule.hpp"
 #include "uid_notification.hpp"
 #include <android/log.h>
@@ -51,8 +52,8 @@ bool read_rules(int uid, std::vector<uint32_t>& result) {
         bool valid = fgets(magic, sizeof(magic), file) && !strcmp(magic, "HMA_UID_3\n") &&
             fscanf(file, "%u", &expected) == 1 && expected == uint32_t(uid);
         while (valid && fscanf(file, "%u", &value) == 1) {
-            if (result.size() == 128 || value == uint32_t(uid) || value / 100000 != uint32_t(uid) / 100000 ||
-                value % 100000 < 10000 || value % 100000 > 19999) { valid = false; break; }
+            if (result.size() == 128 || value == uint32_t(uid) ||
+                !hma_uid::same_application_user(value, uint32_t(uid))) { valid = false; break; }
             result.push_back(value);
         }
         if (ferror(file) || !feof(file)) valid = false;
@@ -76,7 +77,7 @@ bool HmaUidFilter::prepareCompanion() noexcept {
 }
 
 void HmaUidFilter::prepare(zygisk::Api* api, int uid) noexcept {
-    if (uid < 0 || uid % 100000 < 10000 || uid % 100000 > 19999) return;
+    if (uid < 0 || !hma_uid::is_application_uid(uint32_t(uid))) return;
     if (api->getFlags() & zygisk::PROCESS_GRANTED_ROOT) return;
     try {
         if (!read_rules(uid, hidden_)) return;
